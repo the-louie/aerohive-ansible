@@ -1,0 +1,20 @@
+---
+- name: Test SSH connectivity to Aerohive APs
+  hosts: aerohive
+  gather_facts: false
+  connection: network_cli
+
+  tasks:
+    - name: Test connection with show version
+      ansible.netcommon.cli_command:
+        command: show version
+      register: version_output
+
+    - name: Display connection status
+      ansible.builtin.debug:
+        msg: "Successfully connected to {{ inventory_hostname }} ({{ ansible_host }})"
+
+    - name: Display version information
+      ansible.builtin.debug:
+        msg: "{{ version_output.stdout_lines }}"
+

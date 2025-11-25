@@ -1,0 +1,25 @@
+---
+- name: Check Aerohive AP configurations
+  hosts: aerohive
+  gather_facts: false
+  connection: network_cli
+
+  tasks:
+    - name: Get version information
+      ansible.netcommon.cli_command:
+        command: show version
+      register: version_info
+
+    - name: Get running configuration summary
+      ansible.netcommon.cli_command:
+        command: show running-config | include "hostname\|config version\|device-location"
+      register: running_config
+
+    - name: Display AP information
+      ansible.builtin.debug:
+        msg: |
+          AP: {{ inventory_hostname }}
+          IP: {{ ansible_host }}
+          Configuration Summary:
+          {{ running_config.stdout_lines }}
+

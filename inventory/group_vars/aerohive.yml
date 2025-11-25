@@ -1,0 +1,14 @@
+# Aerohive-specific connection and behavior settings
+ansible_user: "{{ aerohive.ssh_user }}"
+ansible_password: "{{ aerohive.ssh_password }}"
+ansible_connection: network_cli
+ansible_network_os: cli
+
+# SSH connection settings
+ansible_ssh_common_args: '-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
+ansible_ssh_retries: 3
+ansible_ssh_timeout: 30
+
+# CLI prompt pattern for Aerohive APs
+ansible_cli_prompt: 'ap-.*#'
+

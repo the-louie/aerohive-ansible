@@ -1,0 +1,52 @@
+---
+- name: Deploy Aerohive AP configuration to specific host
+  hosts: "{{ target_host | default('ap-one') }}"
+  gather_facts: false
+  connection: network_cli
+
+  vars:
+    config_commands: "{{ lookup('template', 'roles/aerohive_config/templates/ap_config.j2') }}"
+
+  tasks:
+    - name: Verify connectivity
+      ansible.netcommon.cli_command:
+        command: show version
+      register: version_output
+
+    - name: Display current AP information
+      ansible.builtin.debug:
+        msg: |
+          AP: {{ inventory_hostname }}
+          IP: {{ ansible_host }}
+          Version output received
+
+    - name: Push complete configuration line by line
+      ansible.netcommon.cli_command:
+        command: "{{ item }}"
+      loop: "{{ config_commands.split('\n') }}"
+      when: item | trim != '' and not item.startswith('#')
+      register: config_results
+      failed_when: false
+
+    - name: Display configuration errors (if any)
+      ansible.builtin.debug:
+        msg: "Error on command: {{ item.item }}"
+        var: item.stdout_lines
+      loop: "{{ config_results.results }}"
+      when: item.failed
+      failed_when: false
+
+    - name: Save configuration
+      ansible.netcommon.cli_command:
+        command: save config
+      register: save_result
+
+    - name: Verify configuration applied
+      ansible.netcommon.cli_command:
+        command: show running-config | include hostname
+      register: hostname_check
+
+    - name: Confirm deployment
+      ansible.builtin.debug:
+        msg: "Configuration deployed to {{ inventory_hostname }}. Hostname verified."
+

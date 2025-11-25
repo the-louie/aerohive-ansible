@@ -1,0 +1,12 @@
+---
+- name: Generate configuration from template
+  ansible.builtin.template:
+    src: ap_config.j2
+    dest: "/tmp/{{ inventory_hostname }}_config.txt"
+  delegate_to: localhost
+  run_once: false
+
+- name: Display generated configuration
+  ansible.builtin.debug:
+    msg: "Configuration generated for {{ inventory_hostname }}"
+

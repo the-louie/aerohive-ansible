@@ -1,0 +1,209 @@
+# Aerohive AP Configuration Template
+# Generated for {{ aerohive.hostname }}
+
+# Security MAC filters
+security mac-filter {{ aerohive.vhm_name }} default permit
+security mac-filter wifi-iot default permit
+security mac-filter wifi-new default permit
+security mac-filter wifi_guest default permit
+security mac-filter wifi default permit
+
+# Radio profile: AP150W-11ng-gbg-morepower (2.4GHz)
+radio profile {{ aerohive.radio_profiles[0].name }}
+radio profile {{ aerohive.radio_profiles[0].name }} phymode {{ aerohive.radio_profiles[0].phymode }}
+radio profile {{ aerohive.radio_profiles[0].name }} acsp use-last-selection
+radio profile {{ aerohive.radio_profiles[0].name }} acsp channel-model {{ aerohive.radio_profiles[0].acsp.channel_model }}
+radio profile {{ aerohive.radio_profiles[0].name }} interference-map enable
+radio profile {{ aerohive.radio_profiles[0].name }} short-guard-interval
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11b rate 11 success 60 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11b rate 5.5 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11g rate 36 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11g rate 24 success 80 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11a rate 36 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11a rate 24 success 80 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11n rate mcs4/2 success 80 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11n rate 54 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11ac rate mcs2/2 success 80 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} benchmark phymode 11ac rate 54 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[0].name }} high-density enable
+radio profile {{ aerohive.radio_profiles[0].name }} band-steering enable
+radio profile {{ aerohive.radio_profiles[0].name }} high-density continuous-probe-suppress enable
+radio profile {{ aerohive.radio_profiles[0].name }} high-density broadcast-probe-suppress enable
+radio profile {{ aerohive.radio_profiles[0].name }} weak-snr-suppress enable
+radio profile {{ aerohive.radio_profiles[0].name }} high-density mgmt-frame-tx-rate high
+radio profile {{ aerohive.radio_profiles[0].name }} weak-snr-suppress threshold 20
+radio profile {{ aerohive.radio_profiles[0].name }} band-steering mode {{ aerohive.radio_profiles[0].features.band_steering.mode }}
+radio profile {{ aerohive.radio_profiles[0].name }} acsp power-floor {{ aerohive.radio_profiles[0].power.floor }}
+radio profile {{ aerohive.radio_profiles[0].name }} acsp power-maxdrop {{ aerohive.radio_profiles[0].power.maxdrop }}
+
+# Radio profile: gbg-radio_ng_ac0-gbg-morepower (5GHz)
+radio profile {{ aerohive.radio_profiles[1].name }}
+radio profile {{ aerohive.radio_profiles[1].name }} phymode {{ aerohive.radio_profiles[1].phymode }}
+radio profile {{ aerohive.radio_profiles[1].name }} dfs
+radio profile {{ aerohive.radio_profiles[1].name }} channel-width {{ aerohive.radio_profiles[1].channel_width }}
+radio profile {{ aerohive.radio_profiles[1].name }} acsp access channel-auto-select time-range {{ aerohive.radio_profiles[1].acsp.time_range }} station {{ aerohive.radio_profiles[1].acsp.station_count }}
+radio profile {{ aerohive.radio_profiles[1].name }} acsp use-last-selection
+radio profile {{ aerohive.radio_profiles[1].name }} scan access dfs
+radio profile {{ aerohive.radio_profiles[1].name }} interference-map enable
+radio profile {{ aerohive.radio_profiles[1].name }} interference-map cu-threshold {{ aerohive.radio_profiles[1].interference_map.cu_threshold }}
+radio profile {{ aerohive.radio_profiles[1].name }} interference-map crc-err-threshold {{ aerohive.radio_profiles[1].interference_map.crc_err_threshold }}
+radio profile {{ aerohive.radio_profiles[1].name }} deny-client {{ aerohive.radio_profiles[1].deny_client }}
+radio profile {{ aerohive.radio_profiles[1].name }} short-guard-interval
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11b rate 11 success 60 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11b rate 5.5 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11g rate 36 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11g rate 24 success 80 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11a rate 36 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11a rate 24 success 80 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11n rate mcs4/2 success 80 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11n rate 54 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11ac rate mcs2/2 success 80 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} benchmark phymode 11ac rate 54 success 70 usage 50
+radio profile {{ aerohive.radio_profiles[1].name }} dfs static-channel
+radio profile {{ aerohive.radio_profiles[1].name }} acsp power-floor {{ aerohive.radio_profiles[1].power.floor }}
+radio profile {{ aerohive.radio_profiles[1].name }} acsp power-maxdrop {{ aerohive.radio_profiles[1].power.maxdrop }}
+
+# Security objects
+{% for name, config in aerohive.security_objects.items() %}
+security-object {{ name }}
+security-object {{ name }} security protocol-suite {{ config.protocol }} ascii-key {{ config.key }}
+{% if config.mfp is defined %}
+security-object {{ name }} security protocol-suite {{ config.protocol }} mfp {{ config.mfp }}
+{% endif %}
+{% if config.roaming is defined %}
+security-object {{ name }} security roaming cache update-interval {{ config.roaming.update_interval }} ageout {{ config.roaming.ageout }}
+{% endif %}
+security-object {{ name }} default-user-profile-attr {{ config.user_profile }}
+{% endfor %}
+
+# Client monitor policy
+client-monitor policy default_Policy problem-type association trigger-times 3 report-interval 3600
+client-monitor policy default_Policy problem-type authentication trigger-times 3 report-interval 3600
+client-monitor policy default_Policy problem-type networking trigger-times 3 report-interval 3600
+
+# SSID configurations
+{% for ssid_name, ssid_config in aerohive.ssids.items() %}
+ssid {{ ssid_name }}
+ssid {{ ssid_name }} security-object {{ ssid_config.security_object }}
+ssid {{ ssid_name }} security mac-filter {{ ssid_config.mac_filter }}
+{% if ssid_config.max_clients is defined %}
+ssid {{ ssid_name }} max-client {{ ssid_config.max_clients }}
+{% endif %}
+{% if ssid_config.rates is defined %}
+ssid {{ ssid_name }} 11g-rate-set {{ ssid_config.rates }}
+{% endif %}
+{% if ssid_config.telnet is defined and ssid_config.telnet %}
+ssid {{ ssid_name }} manage telnet
+{% endif %}
+{% if ssid_config.snmp is defined and ssid_config.snmp %}
+ssid {{ ssid_name }} manage snmp
+{% endif %}
+{% if ssid_config.wmm is defined and not ssid_config.wmm %}
+no ssid {{ ssid_name }} wmm
+{% endif %}
+{% if ssid_config.wnm_bss_transition is defined and not ssid_config.wnm_bss_transition %}
+no ssid {{ ssid_name }} wnm bss-transition disassociation-imminent enable
+{% endif %}
+{% if ssid_config.broadcast_drop_non_essential is defined and not ssid_config.broadcast_drop_non_essential %}
+no ssid {{ ssid_name }} broadcast drop-non-essential
+{% endif %}
+{% if ssid_config.client_monitor_policy is defined %}
+ssid {{ ssid_name }} client-monitor-policy {{ ssid_config.client_monitor_policy }}
+{% endif %}
+{% endfor %}
+
+# Hive/VHM configuration
+hive {{ aerohive.vhm_name }}
+hive {{ aerohive.vhm_name }} security mac-filter {{ aerohive.vhm_name }}
+hive {{ aerohive.vhm_name }} password {{ aerohive.hive_password }}
+
+# Presence profile
+presence profile wifinew
+presence profile wifinew aging-time 60
+presence profile wifinew trap-interval 60
+presence profile wifinew aggr-interval 60
+
+# Interface configurations
+interface eth0 native-vlan {{ aerohive.native_vlan }}
+interface wifi0 radio profile {{ aerohive.radio_profiles[0].name }}
+interface wifi0 radio channel exclude 3
+interface wifi0 radio channel exclude 4
+interface wifi0 radio tx-power-control auto
+interface wifi0 presence profile wifinew
+interface wifi1 radio profile {{ aerohive.radio_profiles[1].name }}
+interface wifi1 mode access
+interface wifi1 radio power 15
+interface wifi1 radio tx-power-control auto
+interface wifi1 presence profile wifinew
+interface mgt0 hive {{ aerohive.vhm_name }}
+interface mgt0 vlan {{ aerohive.mgt0_vlan }}
+interface mgt0 native-vlan {{ aerohive.native_vlan }}
+
+# SSID to interface mappings (host-specific)
+{% for interface, ssids in aerohive.ssid_interface_mapping.items() %}
+{% for ssid in ssids %}
+interface {{ interface }} ssid {{ ssid }}
+{% endfor %}
+{% endfor %}
+
+# System settings
+{% if not aerohive.led_power_saving %}
+no system led power-saving-mode
+{% endif %}
+{% if aerohive.kddr_enabled %}
+kddr enable
+{% endif %}
+hostname {{ aerohive.hostname }}
+admin root-admin {{ aerohive.admin_username }} password {{ aerohive.admin_password }}
+ip version-preference ipv6
+
+# NTP configuration
+ntp server {{ aerohive.ntp_servers[0] }}
+ntp server {{ aerohive.ntp_servers[1] }} second
+ntp server {{ aerohive.ntp_servers[2] }} third
+ntp server {{ aerohive.ntp_servers[3] }} fourth
+
+clock time-zone {{ aerohive.timezone }}
+clock time-zone daylight-saving-time {{ aerohive.daylight_saving }}
+config version {{ aerohive.config_version }}
+config rollback enable
+device-location "{{ aerohive.device_location }}"
+snmp location "{{ aerohive.snmp_location }}"
+roaming cache update-interval 20 ageout 60
+
+# CAPWAP configuration (host-specific)
+capwap client server name {{ aerohive.capwap.server_name }}
+capwap client server backup name {{ aerohive.capwap.backup_server }}
+capwap client dtls hm-defined-passphrase {{ aerohive.capwap.dtls_passphrase }} key-id {{ aerohive.capwap.key_id }}
+capwap client vhm-name {{ aerohive.vhm_name }}
+no capwap client dtls negotiation enable
+
+# User profiles
+{% for profile_name, profile_config in aerohive.user_profiles.items() %}
+user-profile {{ profile_name }} qos-policy {{ profile_config.qos_policy }} vlan-id {{ profile_config.vlan_id }} attribute {{ profile_config.attribute }}
+{% if profile_config.security is defined and profile_config.security.ip_policy is defined %}
+user-profile {{ profile_name }} security ip-policy from-access {{ profile_config.security.ip_policy }}
+user-profile {{ profile_name }} ip-policy-default-action permit
+{% endif %}
+{% endfor %}
+
+# IP policies
+{% for policy_name, policy_config in aerohive.ip_policies.items() %}
+ip-policy {{ policy_name }}
+{% for rule in policy_config.rules %}
+ip-policy {{ policy_name }} id {{ rule.id }}{% if rule.source is defined %} to {{ rule.source }}{% endif %} service {% if rule.service == 'any' %}any{% else %}{{ rule.service }}{% endif %} action {{ rule.action }}{% if rule.log %} log{% endif %}{% if rule.packet_drop %} packet-drop{% endif %}
+{% endfor %}
+{% endfor %}
+
+# Apply IP policy to guest profile
+user-profile G-guestwifi security ip-policy from-access Guest-Internet-Access-Only
+user-profile G-guestwifi ip-policy-default-action permit
+
+roaming neighbor query-interval 5 query-times 5
+
+# Application reporting
+application reporting auto
+application reporting upload {{ aerohive.application_reporting.upload_url }} time-window {{ aerohive.application_reporting.time_window }} admin {{ aerohive.application_reporting.admin }} password {{ aerohive.application_reporting.password }} basic
+
+save config
+

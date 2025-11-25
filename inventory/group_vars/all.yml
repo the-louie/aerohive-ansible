@@ -1,0 +1,199 @@
+# Global Aerohive configuration defaults
+aerohive:
+  # Network settings
+  management_vlan: 110
+  native_vlan: 110
+  mgt0_vlan: 120  # Management interface VLAN (differs from native)
+
+  # SSH credentials (for device access)
+  ssh_user: admin
+  ssh_password: DEVICE_PASSWORD
+
+  # NTP configuration
+  ntp_servers:
+    - ntp2.sp.se
+    - ntp3.sp.se
+    - ntp1.sp.se
+    - ntp4.sp.se
+
+  # Timezone settings
+  timezone: "1"  # CET
+  daylight_saving: "03-30 01:59:59 10-26 02:59:59"
+
+  # System settings
+  led_power_saving: false
+  kddr_enabled: true
+
+  # Hive/VHM configuration
+  vhm_name: "ZHH-YGDRASIL"
+  hive_password: "nMlisjw#oeWchszxikldh2li8adsagY4n7tvkwoxgSPOoyqSjsdjoas8dhna-dhnaoivv3gnEdxiepKGMzo7G9alLZGJnjWapJDLK"
+
+  # Radio profiles
+  radio_profiles:
+    - name: "AP150W-11ng-gbg-morepower"
+      phymode: "11ng"
+      band: "2.4GHz"
+      acsp:
+        use_last_selection: true
+        channel_model: "3-channels 01-06-13"
+      features:
+        interference_map: true
+        short_guard_interval: true
+        high_density: true
+        band_steering:
+          enabled: true
+          mode: "prefer-5g"
+      power:
+        floor: 10
+        maxdrop: 5
+
+    - name: "gbg-radio_ng_ac0-gbg-morepower"
+      phymode: "11ac"
+      band: "5GHz"
+      channel_width: 40
+      dfs: true
+      acsp:
+        time_range: "03:00 04:00"
+        station_count: 100
+        use_last_selection: true
+      interference_map:
+        cu_threshold: 35
+        crc_err_threshold: 35
+      deny_client: "11abg"
+      power:
+        floor: 10
+        maxdrop: 4
+
+  # Security objects
+  security_objects:
+    wifi_iot:
+      protocol: "wpa2-aes-psk"
+      key: "R$2HeZs3KLDLAhdkshkHjhKHkhdslYKydkod7"
+      user_profile: 3
+
+    wifi_new:
+      protocol: "wpa2-aes-psk"
+      key: "R$2HeZs3KLDLAhdkshkHjhKHkhdslYKydkod7"
+      mfp: "optional"
+      roaming:
+        update_interval: 20
+        ageout: 20
+      user_profile: 1
+
+    wifi_guest:
+      protocol: "wpa2-aes-psk"
+      key: "nBV90NsJr6yQoE4MujrFqZcNeS8BCLaBIJFOT"
+      mfp: "optional"
+      user_profile: 2
+
+    wifi:
+      protocol: "wpa2-aes-psk"
+      key: "iQKAIEstmdDEoL9GotrVPkIneL#mDoaw#OB7z"
+      roaming:
+        update_interval: 60
+        ageout: 120
+      user_profile: 1
+
+  # SSID configurations
+  ssids:
+    wifi_iot:
+      security_object: "wifi-iot"
+      mac_filter: "wifi-iot"
+      max_clients: 200
+      rates: "11-basic 6 9 12 18 24 36 48 54"
+      wmm: false
+      wnm_bss_transition: false
+      broadcast_drop_non_essential: false  # Note: "no" command in config
+
+    wifi_new:
+      security_object: "wifi-new"
+      mac_filter: "wifi-new"
+      max_clients: 200
+      rates: "11-basic 6 9 12 18 24 36 48 54"
+      telnet: true
+      snmp: true
+      wmm: false
+      wnm_bss_transition: false
+
+    wifi_guest:
+      security_object: "wifi_guest"
+      mac_filter: "wifi_guest"
+      wnm_bss_transition: false
+      client_monitor_policy: "default_Policy"
+
+    wifi:
+      security_object: "wifi"
+      mac_filter: "wifi"
+      rates: "1 2 5.5 11-basic 6 9 12 18 24 36 48 54"
+      telnet: true
+      wmm: false
+      wnm_bss_transition: false
+
+  # User profiles
+  user_profiles:
+    G-wifi-clients:
+      qos_policy: "def-user-qos"
+      vlan_id: 110
+      attribute: 1
+
+    G-wifi-iotopen:
+      qos_policy: "def-user-qos"
+      vlan_id: 101
+      attribute: 3
+
+    G-guestwifi:
+      qos_policy: "def-user-qos"
+      vlan_id: 100
+      attribute: 2
+      security:
+        ip_policy: "Guest-Internet-Access-Only"
+
+  # IP policies
+  ip_policies:
+    Guest-Internet-Access-Only:
+      rules:
+        - id: 1
+          service: "DHCP-Server"
+          action: "permit"
+          log: true
+        - id: 2
+          service: "DNS"
+          action: "permit"
+          log: true
+        - id: 3
+          source: "10.0.0.0 255.0.0.0"
+          service: "any"
+          action: "deny"
+          log: true
+          packet_drop: true
+        - id: 4
+          source: "172.16.0.0 255.240.0.0"
+          service: "any"
+          action: "deny"
+          log: true
+          packet_drop: true
+        - id: 5
+          source: "192.168.0.0 255.255.0.0"
+          service: "any"
+          action: "deny"
+          log: true
+          packet_drop: true
+        - id: 6
+          service: "any"
+          action: "permit"
+          log: true
+
+  # Application reporting
+  application_reporting:
+    enabled: true
+    upload_url: "https://se.extremecloudiq.com:443/afs-webapp/l7report/224392/"
+    time_window: 15
+    admin: "ZHH-YGDRASIL"
+    password: "MoP4b6CppPcWsX#vmDUW$UVxoeIAY9qrQ$QAroWo4xJ1Pc4me3yZ#k33$SHARKWEEK2020"
+    basic_auth: true
+
+  # Default admin credentials (for AP admin account)
+  admin_username: "admin"
+  admin_password: "fXHZLXa0UKIcs7HUsZiX4hDXoyu6gTX6ydlkre9O$PBjxjCreALN$SecreTSANTA20201"
+  application_reporting_account: "224392"
+
