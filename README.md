@@ -108,7 +108,13 @@ ansible-playbook playbooks/deploy_all.yml --limit floor1
 
 ## Documentation
 
-- **RUNBOOK.md**: Complete deployment and troubleshooting guide
+### Operational Guides
+- **docs/RUNBOOK.md**: Complete deployment and troubleshooting guide
+- **docs/HOWTO_ADD_AP.md**: Step-by-step guide for adding new access points
+- **docs/HOWTO_UPDATE_PSK.md**: Guide for updating WiFi network passwords
+- **docs/HOWTO_ADD_WIFI.md**: Guide for adding new WiFi networks (SSIDs)
+
+### Reference Documentation
 - **docs/salt-implementation.md**: Original Salt implementation reference
 - **docs/tutorial.md**: Ansible network automation tutorial
 - **docs/video_summary1.md**: Ansible concepts summary
