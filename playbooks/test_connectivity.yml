@@ -2,13 +2,16 @@
 - name: Test SSH connectivity to Aerohive APs
   hosts: aerohive
   gather_facts: false
-  connection: network_cli
+  connection: local
+
+  vars:
+    ssh_cmd: "sshpass -p '{{ ansible_password }}' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ ansible_user }}@{{ ansible_host }}"
 
   tasks:
     - name: Test connection with show version
-      ansible.netcommon.cli_command:
-        command: show version
+      ansible.builtin.shell: "{{ ssh_cmd }} 'show version'"
       register: version_output
+      changed_when: false
 
     - name: Display connection status
       ansible.builtin.debug:

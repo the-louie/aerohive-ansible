@@ -2,10 +2,11 @@
 - name: Deploy Aerohive AP configurations to all devices
   hosts: aerohive
   gather_facts: false
-  connection: network_cli
+  connection: local
 
   vars:
     config_commands: "{{ lookup('template', 'roles/aerohive_config/templates/ap_config.j2') }}"
+    ssh_cmd: "sshpass -p '{{ ansible_password }}' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ ansible_user }}@{{ ansible_host }}"
 
   tasks:
     - name: Display target AP
@@ -13,12 +14,12 @@
         msg: "Deploying configuration to {{ inventory_hostname }} ({{ ansible_host }})"
 
     - name: Push complete configuration line by line
-      ansible.netcommon.cli_command:
-        command: "{{ item }}"
+      ansible.builtin.shell: "{{ ssh_cmd }} '{{ item }}'"
       loop: "{{ config_commands.split('\n') }}"
       when: item | trim != '' and not item.startswith('#')
       register: config_results
       failed_when: false
+      changed_when: false
 
     - name: Display configuration errors (if any)
       ansible.builtin.debug:
@@ -28,9 +29,9 @@
       failed_when: false
 
     - name: Save configuration
-      ansible.netcommon.cli_command:
-        command: save config
+      ansible.builtin.shell: "{{ ssh_cmd }} 'save config'"
       register: save_result
+      changed_when: false
 
     - name: Display save result
       ansible.builtin.debug:

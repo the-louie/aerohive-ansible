@@ -2,18 +2,21 @@
 - name: Check Aerohive AP configurations
   hosts: aerohive
   gather_facts: false
-  connection: network_cli
+  connection: local
+
+  vars:
+    ssh_cmd: "sshpass -p '{{ ansible_password }}' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ ansible_user }}@{{ ansible_host }}"
 
   tasks:
     - name: Get version information
-      ansible.netcommon.cli_command:
-        command: show version
+      ansible.builtin.shell: "{{ ssh_cmd }} 'show version'"
       register: version_info
+      changed_when: false
 
     - name: Get running configuration summary
-      ansible.netcommon.cli_command:
-        command: show running-config | include "hostname\|config version\|device-location"
+      ansible.builtin.shell: "{{ ssh_cmd }} 'show running-config | include \"hostname\\|config version\\|device-location\"'"
       register: running_config
+      changed_when: false
 
     - name: Display AP information
       ansible.builtin.debug:
