@@ -43,27 +43,26 @@
       ansible.builtin.set_fact:
         config_commands: "{{ config_file.content | b64decode }}"
 
-    - name: Push complete configuration line by line
-      ansible.builtin.shell: "{{ ssh_cmd }} '{{ item }}'"
-      loop: "{{ config_commands.split('\n') }}"
-      when: item | trim != '' and not item.startswith('#')
-      register: config_results
-      failed_when: false
+    - name: Filter out comments and empty lines
+      ansible.builtin.set_fact:
+        filtered_commands: "{{ config_commands.split('\n') | map('trim') | reject('equalto', '') | reject('match', '^#') | list }}"
+
+    - name: Push complete configuration in single SSH session
+      ansible.builtin.shell: |
+        sshpass -p '{{ ansible_password }}' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ ansible_user }}@{{ ansible_host }} << 'EOF'
+        {{ filtered_commands | join('\n') }}
+        EOF
+      register: config_result
       changed_when: false
+
+    - name: Display configuration output
+      ansible.builtin.debug:
+        msg: "Configuration push completed for {{ inventory_hostname }}. Output: {{ config_result.stdout_lines | default([]) }}"
+      when: config_result.stdout_lines is defined
 
     - name: Display configuration errors (if any)
       ansible.builtin.debug:
-        msg: "{{ item.stdout_lines }}"
-      loop: "{{ config_results.results }}"
-      when: item.failed
+        msg: "Configuration push errors for {{ inventory_hostname }}: {{ config_result.stderr_lines | default([]) }}"
+      when: config_result.stderr_lines is defined and config_result.stderr_lines | length > 0
       failed_when: false
-
-    - name: Save configuration
-      ansible.builtin.shell: "{{ ssh_cmd }} 'save config'"
-      register: save_result
-      changed_when: false
-
-    - name: Display save result
-      ansible.builtin.debug:
-        msg: "{{ save_result.stdout_lines }}"
 
