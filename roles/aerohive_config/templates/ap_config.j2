@@ -66,15 +66,16 @@ radio profile {{ aerohive.radio_profiles[1].name }} acsp power-maxdrop {{ aerohi
 
 # Security objects
 {% for name, config in aerohive.security_objects.items() %}
-security-object {{ name }}
-security-object {{ name }} security protocol-suite {{ config.protocol }} ascii-key {{ config.key }}
+{% set security_obj_name = name | replace('_', '-') %}
+security-object {{ security_obj_name }}
+security-object {{ security_obj_name }} security protocol-suite {{ config.protocol }} ascii-key {{ config.key }}
 {% if config.mfp is defined %}
-security-object {{ name }} security protocol-suite {{ config.protocol }} mfp {{ config.mfp }}
+security-object {{ security_obj_name }} security protocol-suite {{ config.protocol }} mfp {{ config.mfp }}
 {% endif %}
 {% if config.roaming is defined %}
-security-object {{ name }} security roaming cache update-interval {{ config.roaming.update_interval }} ageout {{ config.roaming.ageout }}
+security-object {{ security_obj_name }} security roaming cache update-interval {{ config.roaming.update_interval }} ageout {{ config.roaming.ageout }}
 {% endif %}
-security-object {{ name }} default-user-profile-attr {{ config.user_profile }}
+security-object {{ security_obj_name }} default-user-profile-attr {{ config.user_profile }}
 {% endfor %}
 
 # Client monitor policy
@@ -84,32 +85,32 @@ client-monitor policy default_Policy problem-type networking trigger-times 3 rep
 
 # SSID configurations
 {% for ssid_name, ssid_config in aerohive.ssids.items() %}
-ssid {{ ssid_name }}
-ssid {{ ssid_name }} security-object {{ ssid_config.security_object }}
-ssid {{ ssid_name }} security mac-filter {{ ssid_config.mac_filter }}
+ssid {{ ssid_config.security_object }}
+ssid {{ ssid_config.security_object }} security-object {{ ssid_config.security_object }}
+ssid {{ ssid_config.security_object }} security mac-filter {{ ssid_config.mac_filter }}
 {% if ssid_config.max_clients is defined %}
-ssid {{ ssid_name }} max-client {{ ssid_config.max_clients }}
+ssid {{ ssid_config.security_object }} max-client {{ ssid_config.max_clients }}
 {% endif %}
 {% if ssid_config.rates is defined %}
-ssid {{ ssid_name }} 11g-rate-set {{ ssid_config.rates }}
+ssid {{ ssid_config.security_object }} 11g-rate-set {{ ssid_config.rates }}
 {% endif %}
 {% if ssid_config.telnet is defined and ssid_config.telnet %}
-ssid {{ ssid_name }} manage telnet
+ssid {{ ssid_config.security_object }} manage telnet
 {% endif %}
 {% if ssid_config.snmp is defined and ssid_config.snmp %}
-ssid {{ ssid_name }} manage snmp
+ssid {{ ssid_config.security_object }} manage snmp
 {% endif %}
 {% if ssid_config.wmm is defined and not ssid_config.wmm %}
-no ssid {{ ssid_name }} wmm
+no ssid {{ ssid_config.security_object }} wmm
 {% endif %}
 {% if ssid_config.wnm_bss_transition is defined and not ssid_config.wnm_bss_transition %}
-no ssid {{ ssid_name }} wnm bss-transition disassociation-imminent enable
+no ssid {{ ssid_config.security_object }} wnm bss-transition disassociation-imminent enable
 {% endif %}
 {% if ssid_config.broadcast_drop_non_essential is defined and not ssid_config.broadcast_drop_non_essential %}
-no ssid {{ ssid_name }} broadcast drop-non-essential
+no ssid {{ ssid_config.security_object }} broadcast drop-non-essential
 {% endif %}
 {% if ssid_config.client_monitor_policy is defined %}
-ssid {{ ssid_name }} client-monitor-policy {{ ssid_config.client_monitor_policy }}
+ssid {{ ssid_config.security_object }} client-monitor-policy {{ ssid_config.client_monitor_policy }}
 {% endif %}
 {% endfor %}
 

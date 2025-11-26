@@ -52,6 +52,25 @@ ansible-galaxy collection install ansible.netcommon
 
 **Note**: If you see a version warning about `cloud.common`, this is normal and can be ignored. The collection will still function correctly.
 
+6. **Install pexpect (Required for Configuration Deployment)**
+```bash
+# Option 1: Install via apt (recommended for Debian/Ubuntu)
+sudo apt install python3-pexpect
+
+# Option 2: Install via pip in user space (if apt package not available)
+pip3 install --user pexpect
+
+# Option 3: Install in a virtual environment
+python3 -m venv ~/venv
+source ~/venv/bin/activate
+pip install pexpect
+```
+
+**Note**: The deployment playbooks require `pexpect` for reliable interactive SSH session handling with Aerohive APs. Verify installation with:
+```bash
+python3 -c "import pexpect"
+```
+
 ### Repository Setup
 
 Before running playbooks, ensure the repository is available on the Ansible control node.
@@ -113,7 +132,7 @@ If files need to be created manually, follow the complete implementation plan in
 
    **Note**: The deployment process will:
    - Push the complete configuration
-   - Save configuration to bootstrap (persists across reboots)
+   - Save configuration (persists across reboots)
    - Reboot the AP automatically (with auto-confirmation)
    - Wait for the AP to come back online (up to 5 minutes)
    - Verify the configuration after reboot

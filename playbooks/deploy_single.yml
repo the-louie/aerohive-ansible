@@ -51,62 +51,88 @@
       ansible.builtin.set_fact:
         config_commands: "{{ config_file.content | b64decode }}"
 
-    - name: Filter out comments and empty lines
-      ansible.builtin.set_fact:
-        filtered_commands: "{{ config_commands.split('\n') | map('trim') | reject('equalto', '') | reject('match', '^#') | list }}"
+    - name: Filter out comments and empty lines and create config file
+      ansible.builtin.copy:
+        content: "{{ config_commands.split('\n') | map('trim') | reject('equalto', '') | reject('match', '^#') | join('\n') }}\n"
+        dest: /tmp/{{ inventory_hostname }}_config_commands.txt
+        mode: '0644'
+      delegate_to: localhost
 
-    - name: Push complete configuration in single SSH session
-      ansible.builtin.shell: |
-        sshpass -p '{{ ansible_password }}' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ ansible_user }}@{{ ansible_host }} << 'EOF'
-        {{ filtered_commands | join('\n') }}
-        EOF
-      register: config_result
+    - name: Check if pexpect is available
+      ansible.builtin.command: python3 -c "import pexpect"
+      register: pexpect_check
       changed_when: false
+      failed_when: false
+      delegate_to: localhost
 
-    - name: Display configuration output
-      ansible.builtin.debug:
-        msg: "Configuration push completed. Output: {{ config_result.stdout_lines | default([]) }}"
-      when: config_result.stdout_lines is defined
+    - name: Display pexpect installation instructions if not available
+      ansible.builtin.fail:
+        msg: |
+          ERROR: pexpect Python module is not installed.
 
-    - name: Display configuration errors (if any)
+          This playbook requires pexpect for reliable interactive SSH session handling.
+
+          To install pexpect, choose one of the following methods:
+
+          Option 1: Install via apt (recommended for Debian/Ubuntu):
+            sudo apt install python3-pexpect
+
+          Option 2: Install via pip in user space (if apt package not available):
+            pip3 install --user pexpect
+
+          Option 3: Install in a virtual environment:
+            python3 -m venv ~/venv
+            source ~/venv/bin/activate
+            pip install pexpect
+            # Then run ansible-playbook from within the venv
+
+          After installation, verify with:
+            python3 -c "import pexpect"
+
+          Then re-run this playbook.
+      when: pexpect_check.rc != 0
+
+    - name: Push configuration using Python script (reliable interactive handling)
+      ansible.builtin.shell: |
+        python3 {{ playbook_dir }}/../scripts/push_config.py \
+          --host {{ ansible_host }} \
+          --username {{ ansible_user }} \
+          --password '{{ ansible_password }}' \
+          --config-file /tmp/{{ inventory_hostname }}_config_commands.txt
+      register: config_push_result
+      changed_when: true
+      failed_when: config_push_result.rc != 0 and config_push_result.rc != 1
+      delegate_to: localhost
+
+    - name: Display configuration push result
       ansible.builtin.debug:
-        msg: "Configuration push errors: {{ config_result.stderr_lines | default([]) }}"
-      when: config_result.stderr_lines is defined and config_result.stderr_lines | length > 0
+        msg: "Configuration push completed. Return code: {{ config_push_result.rc }}"
       failed_when: false
 
-    - name: Save configuration to bootstrap (persists across reboots)
-      ansible.builtin.shell: "{{ ssh_cmd }} 'save config running bootstrap'"
-      register: save_bootstrap_result
-      changed_when: false
-
-    - name: Display save bootstrap result
-      ansible.builtin.debug:
-        msg: "Bootstrap save completed: {{ save_bootstrap_result.stdout_lines | default([]) }}"
-      when: save_bootstrap_result.stdout_lines is defined
-
-    - name: Reboot AP (with auto-confirmation)
-      ansible.builtin.shell: |
-        echo "Y" | sshpass -p '{{ ansible_password }}' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ ansible_user }}@{{ ansible_host }} 'reboot'
-      register: reboot_result
-      async: 60
-      poll: 0
-      changed_when: true
-      failed_when: false  # Connection will drop during reboot, which is expected
-
-    - name: Wait for AP to come back online
+    - name: Wait for AP to come back online (up to 5 minutes)
       ansible.builtin.wait_for:
         host: "{{ ansible_host }}"
         port: 22
         delay: 30
         timeout: 300
         state: started
+      delegate_to: localhost
 
     - name: Verify configuration applied after reboot
       ansible.builtin.shell: "{{ ssh_cmd }} 'show running-config | include hostname'"
       register: hostname_check
       changed_when: false
 
-    - name: Confirm deployment
+    - name: Verify wifi-kids SSID is present
+      ansible.builtin.shell: "{{ ssh_cmd }} 'show running-config | include wifi-kids'"
+      register: wifi_kids_check
+      changed_when: false
+      failed_when: false
+
+    - name: Display verification results
       ansible.builtin.debug:
-        msg: "Configuration deployed to {{ inventory_hostname }}. AP rebooted and hostname verified."
+        msg: |
+          Configuration deployed to {{ inventory_hostname }}
+          Hostname check: {{ hostname_check.stdout | default('N/A') }}
+          Gripen-kids SSID check: {{ wifi_kids_check.stdout | default('Not found') }}
 
