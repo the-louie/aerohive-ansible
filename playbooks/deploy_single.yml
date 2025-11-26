@@ -74,12 +74,39 @@
       when: config_result.stderr_lines is defined and config_result.stderr_lines | length > 0
       failed_when: false
 
-    - name: Verify configuration applied
+    - name: Save configuration to bootstrap (persists across reboots)
+      ansible.builtin.shell: "{{ ssh_cmd }} 'save config running bootstrap'"
+      register: save_bootstrap_result
+      changed_when: false
+
+    - name: Display save bootstrap result
+      ansible.builtin.debug:
+        msg: "Bootstrap save completed: {{ save_bootstrap_result.stdout_lines | default([]) }}"
+      when: save_bootstrap_result.stdout_lines is defined
+
+    - name: Reboot AP (with auto-confirmation)
+      ansible.builtin.shell: |
+        echo "Y" | sshpass -p '{{ ansible_password }}' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ ansible_user }}@{{ ansible_host }} 'reboot'
+      register: reboot_result
+      async: 60
+      poll: 0
+      changed_when: true
+      failed_when: false  # Connection will drop during reboot, which is expected
+
+    - name: Wait for AP to come back online
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: 22
+        delay: 30
+        timeout: 300
+        state: started
+
+    - name: Verify configuration applied after reboot
       ansible.builtin.shell: "{{ ssh_cmd }} 'show running-config | include hostname'"
       register: hostname_check
       changed_when: false
 
     - name: Confirm deployment
       ansible.builtin.debug:
-        msg: "Configuration deployed to {{ inventory_hostname }}. Hostname verified."
+        msg: "Configuration deployed to {{ inventory_hostname }}. AP rebooted and hostname verified."
 

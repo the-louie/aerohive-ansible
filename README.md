@@ -111,10 +111,19 @@ If files need to be created manually, follow the complete implementation plan in
    ansible-playbook -i inventory/hosts.ini playbooks/deploy_single.yml -e target_host=ap-one
    ```
 
+   **Note**: The deployment process will:
+   - Push the complete configuration
+   - Save configuration to bootstrap (persists across reboots)
+   - Reboot the AP automatically (with auto-confirmation)
+   - Wait for the AP to come back online (up to 5 minutes)
+   - Verify the configuration after reboot
+
 6. **Deploy to All APs**
    ```bash
    ansible-playbook -i inventory/hosts.ini playbooks/deploy_all.yml
    ```
+
+   **Note**: Each AP will be rebooted sequentially. The playbook waits for each AP to come back online before proceeding to the next one.
 
 ## Project Structure
 

@@ -94,6 +94,15 @@ aerohive:
         ageout: 120
       user_profile: 1
 
+    wifi_kids:
+      protocol: "wpa2-aes-psk"
+      key: "R$2HeZs3KLDLAhdkshkHjhKHkhdslYKydkod7"
+      mfp: "optional"
+      roaming:
+        update_interval: 20
+        ageout: 20
+      user_profile: 1
+
   # SSID configurations
   ssids:
     wifi_iot:
@@ -109,6 +118,16 @@ aerohive:
       security_object: "wifi-new"
       mac_filter: "wifi-new"
       max_clients: 200
+      rates: "11-basic 6 9 12 18 24 36 48 54"
+      telnet: true
+      snmp: true
+      wmm: false
+      wnm_bss_transition: false
+
+    wifi_kids:
+      security_object: "wifi-kids"
+      mac_filter: "wifi-kids"
+      max_clients: 10
       rates: "11-basic 6 9 12 18 24 36 48 54"
       telnet: true
       snmp: true
