@@ -191,7 +191,7 @@ user-profile {{ profile_name }} ip-policy-default-action permit
 {% for policy_name, policy_config in aerohive.ip_policies.items() %}
 ip-policy {{ policy_name }}
 {% for rule in policy_config.rules %}
-ip-policy {{ policy_name }} id {{ rule.id }}{% if rule.source is defined %} to {{ rule.source }}{% endif %} service {% if rule.service == 'any' %}any{% else %}{{ rule.service }}{% endif %} action {{ rule.action }}{% if rule.log %} log{% endif %}{% if rule.packet_drop %} packet-drop{% endif %}
+ip-policy {{ policy_name }} id {{ rule.id }}{% if rule.source is defined %} to {{ rule.source }}{% endif %} service {% if rule.service == 'any' %}any{% else %}{{ rule.service }}{% endif %} action {{ rule.action }}{% if rule.log is defined and rule.log %} log{% endif %}{% if rule.packet_drop is defined and rule.packet_drop %} packet-drop{% endif %}
 {% endfor %}
 {% endfor %}
 

@@ -5,13 +5,43 @@
   connection: local
 
   vars:
-    config_commands: "{{ lookup('template', 'roles/aerohive_config/templates/ap_config.j2') }}"
     ssh_cmd: "sshpass -p '{{ ansible_password }}' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ ansible_user }}@{{ ansible_host }}"
 
   tasks:
     - name: Display target AP
       ansible.builtin.debug:
         msg: "Deploying configuration to {{ inventory_hostname }} ({{ ansible_host }})"
+
+    - name: Load host_vars file directly
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../host_vars/{{ inventory_hostname }}.yml"
+        name: host_vars_loaded
+
+    - name: Load floor group vars if host is in a floor group
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../inventory/group_vars/floors/{{ group_names | select('match', 'floor.*') | first | default('') }}.yml"
+        name: floor_vars_loaded
+      when: group_names | select('match', 'floor.*') | list | length > 0
+      ignore_errors: true
+
+    - name: Merge all aerohive variables (group + floor + host)
+      ansible.builtin.set_fact:
+        aerohive: "{{ aerohive | default({}) | combine(floor_vars_loaded.aerohive | default({}), recursive=True) | combine(host_vars_loaded.aerohive | default({}), recursive=True) }}"
+
+    - name: Generate configuration from template
+      ansible.builtin.template:
+        src: ../roles/aerohive_config/templates/ap_config.j2
+        dest: /tmp/{{ inventory_hostname }}_config.txt
+      run_once: false
+
+    - name: Read generated configuration
+      ansible.builtin.slurp:
+        src: /tmp/{{ inventory_hostname }}_config.txt
+      register: config_file
+
+    - name: Set config_commands variable
+      ansible.builtin.set_fact:
+        config_commands: "{{ config_file.content | b64decode }}"
 
     - name: Push complete configuration line by line
       ansible.builtin.shell: "{{ ssh_cmd }} '{{ item }}'"
