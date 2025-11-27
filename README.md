@@ -170,7 +170,6 @@ aerohive-ansible/
 | ap-one | 192.168.1.52 | Gripenbergsgatan Floor 1 | 26725337 |
 | ap-two | 192.168.1.102 | Gripenbergsgatan Floor 2 | 76372675 |
 | ap-three | 192.168.1.103 | Gripenbergsgatan Floor 2 | 30729884 |
-| ap-four | 192.168.1.104 | Gripenbergsgatan Floor 1 | 33147548 |
 
 ## WiFi Networks (SSIDs)
 

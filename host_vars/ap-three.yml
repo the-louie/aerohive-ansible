@@ -1,0 +1,18 @@
+aerohive:
+  hostname: "ap-three"
+  config_version: "30729884"
+  host: "192.168.1.56"
+  capwap:
+    server_name: "se-cws-0.extremecloudiq.com"
+    backup_server: "se-cwm.extremecloudiq.com"
+    dtls_passphrase: "J$9gzscps2sinMullvadGrymtaVXHHavStOTz"
+    key_id: 1
+  ssid_interface_mapping:
+    wifi0:
+      - gripen-iot
+      - gripen-new
+      - gripenberg
+    wifi1:
+      - gripen-new
+      - gripenguest
+

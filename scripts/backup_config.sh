@@ -1,6 +1,6 @@
 #!/bin/bash
 # scripts/backup_config.sh
-AP_LIST="ap-one ap-two ap-three ap-four"
+AP_LIST="ap-one ap-two ap-three"
 BACKUP_DIR="files/backups/$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$BACKUP_DIR"
 
